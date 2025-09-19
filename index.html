@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Buy Codes</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #f4f6fa; padding: 30px; }
+    .container { max-width: 500px; margin: auto; background: #fff; padding: 20px; border-radius: 10px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+    h2 { text-align: center; margin-bottom: 20px; color: #2d3748; }
+    label { font-weight: bold; display: block; margin-top: 10px; color: #333; }
+    select, input, button { width: 100%; padding: 10px; margin: 10px 0; border-radius: 6px; border: 1px solid #ccc; font-size: 16px; }
+    button { background: #1a73e8; color: #fff; border: none; cursor: pointer; transition: 0.3s; }
+    button:hover { background: #155ab6; }
+    .total { font-size: 18px; margin: 15px 0; font-weight: bold; text-align: center; color: #111; }
+    .page { display: none; }
+    .active { display: block; }
+    img.qr { width: 200px; height: 200px; margin: 10px auto; display: block; border: 1px solid #ddd; border-radius: 8px; }
+    .note { font-size: 12px; color: #555; text-align: center; margin-top: 8px; }
+    .copied { color: green; font-size: 12px; margin-top: 5px; text-align: center; }
+    .steps { display: flex; justify-content: space-around; margin-bottom: 20px; }
+    .step { font-size: 14px; padding: 6px 12px; border-radius: 20px; background: #e0e7f1; color: #555; }
+    .active-step { background: #1a73e8; color: #fff; font-weight: bold; }
+  </style>
+</head>
+<body>
+
+  <!-- Progress Bar -->
+  <div class="steps">
+    <div id="s1" class="step active-step">Buy</div>
+    <div id="s2" class="step">Payment</div>
+    <div id="s3" class="step">Thank You</div>
+  </div>
+
+  <!-- Buy Page -->
+  <div id="buyPage" class="page active container">
+    <h2>Buy Discount Codes</h2>
+    <label for="voucher">Choose Code:</label>
+    <select id="voucher" onchange="calculate()">
+      <option value="18">50₹ off code (on 51₹) — ₹18</option>
+      <option value="30">100₹ off code (on 199₹) — ₹30</option>
+    </select>
+
+    <label for="qty">Quantity (Min 3):</label>
+    <input type="number" id="qty" value="3" min="3" oninput="calculate()">
+
+    <div class="total">Total: ₹<span id="total">54</span></div>
+
+    <button onclick="goToPayment()">Proceed to Payment</button>
+  </div>
+
+  <!-- Payment Page -->
+  <div id="paymentPage" class="page container">
+    <h2>Complete Your Payment</h2>
+    <div class="total">Payable Amount: ₹<span id="amt">0</span></div>
+    <p style="text-align:center;">Scan & Pay using UPI</p>
+    <img class="qr" id="qrCode" src="" alt="UPI QR" />
+    
+    <p style="text-align:center;"><b>UPI ID:</b> <span id="upi">asifkhan00@fam</span>
+      <button onclick="copyUPI()">Copy</button>
+    </p>
+    <div id="copyMsg" class="copied" style="display:none;">UPI ID copied ✅</div>
+
+    <button onclick="sendProof()">📩 Send Payment Proof</button>
+    <p class="note">After payment, click above to send proof via Telegram.</p>
+  </div>
+
+  <!-- Thank You Page -->
+  <div id="thankyouPage" class="page container">
+    <h2 style="color:green;">✅ Thank you for your payment!</h2>
+    <p style="text-align:center;">We have received your payment proof. Our team will verify and deliver your code shortly.</p>
+    <button onclick="goHome()">⬅ Back to Home</button>
+  </div>
+
+  <script>
+    const voucher = document.getElementById('voucher');
+    const qty = document.getElementById('qty');
+    const total = document.getElementById('total');
+    const amt = document.getElementById('amt');
+    const qrCode = document.getElementById('qrCode');
+    const upiId = "asifkhan00@fam"; // apna UPI ID
+
+    function calculate() {
+      let price = parseInt(voucher.value);
+      let quantity = parseInt(qty.value) || 3;
+      if (quantity < 3) quantity = 3;
+      qty.value = quantity;
+      let amount = price * quantity;
+      total.textContent = amount;
+    }
+
+    function showPage(id) {
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+    }
+
+    function setStep(step) {
+      document.querySelectorAll('.step').forEach(s => s.classList.remove('active-step'));
+      document.getElementById(step).classList.add('active-step');
+    }
+
+    function goToPayment() {
+      const amount = total.textContent;
+      amt.textContent = amount;
+
+      // ✅ QR auto-generate with amount
+      const qrUrl = `https://chart.googleapis.com/chart?chs=300x300&cht=qr&chl=upi://pay?pa=${upiId}&am=${amount}&cu=INR`;
+      qrCode.src = qrUrl;
+
+      showPage('paymentPage');
+      setStep('s2');
+    }
+
+    function sendProof() {
+      window.open("https://t.me/MoneyMastery_support_bot", "_blank");
+      setTimeout(() => {
+        showPage('thankyouPage');
+        setStep('s3');
+      }, 1500);
+    }
+
+    function goHome() {
+      showPage('buyPage');
+      setStep('s1');
+      calculate();
+    }
+
+    function copyUPI() {
+      navigator.clipboard.writeText(upiId).then(() => {
+        document.getElementById("copyMsg").style.display = "block";
+        setTimeout(() => {
+          document.getElementById("copyMsg").style.display = "none";
+        }, 2000);
+      });
+    }
+
+    // Initial calculation
+    calculate();
+  </script>
+</body>
+</html>
